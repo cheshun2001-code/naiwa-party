@@ -2,7 +2,13 @@
 
 Windows 桌宠控制台。开场一只大奶蛙先盯看、眨眼，然后直接切为两只、四只、两只，最后铺满桌面。奶蛙沿同一时间线继续动作，大笑原声只播放一次。笑完后，各格按所选方向切换动作。
 
-## 运行
+## Windows 下载
+
+从 [GitHub Releases](https://github.com/cheshun2001-code/naiwa-party/releases/latest)
+下载 `NaiwaParty-Windows-x64.zip`，完整解压后双击 `NaiwaParty.exe`。
+发布包自带运行时、35 种动作和大笑原声，无需另外安装 Python 或下载素材。
+
+## 从源码运行
 
 使用 Windows 和 Python 3.11 或更新版本。在项目目录运行：
 
@@ -25,7 +31,7 @@ python .\奶蛙派对.pyw
 
 ## 可选动作素材
 
-本仓库只发布派对程序源码，不附带第三方素材。基础素材即可运行，还有其他透明动作帧时，可以用本地导入脚本补充：
+Git 仓库保存源码，完整素材随 Windows 发布包提供。从源码运行时，可以用本地导入脚本补充动作：
 
 ```powershell
 python .\import_gallery.py --studio 'C:\源码\HanYang-naiwa' --desktop 'C:\源码\ChanglinY-naiwa' --classic 'C:\源码\yellow-belly-creature-desktop'
@@ -39,4 +45,4 @@ python .\import_gallery.py --studio 'C:\源码\HanYang-naiwa' --desktop 'C:\源�
 | 桌面日常 | [ChanglinY/naiwa](https://github.com/ChanglinY/naiwa) |
 | 经典动作 | [woainiunai/yellow-belly-creature-desktop](https://github.com/woainiunai/yellow-belly-creature-desktop) |
 
-本仓库的程序源码采用 [MIT 许可证](LICENSE)。第三方角色、动画和音频保留其各自的权利和使用条件。
+本仓库的程序源码采用 [MIT 许可证](LICENSE)。第三方素材及运行时来源见 [第三方说明](THIRD_PARTY.md)。

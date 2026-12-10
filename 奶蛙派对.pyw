@@ -15,7 +15,10 @@ from PySide6.QtWidgets import (
 )
 
 local = Path(os.environ["LOCALAPPDATA"])
-default_laugh_dir = local / "DesktopPets" / "Naiwa" / "naiwa-pet"
+resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+bundled_laugh_dir = resource_root / "naiwa-media"
+local_laugh_dir = local / "DesktopPets" / "Naiwa" / "naiwa-pet"
+default_laugh_dir = bundled_laugh_dir if bundled_laugh_dir.is_dir() else local_laugh_dir
 laugh_dir = Path(os.environ.get("NAIWA_MEDIA_DIR", default_laugh_dir))
 motions = {"站立": range(0, 1), "大笑片段": range(45, 145, 2), "笑倒片段": range(350, 438, 2)}
 laugh_frames = sorted((laugh_dir / "frames").glob("*.png"))
@@ -23,7 +26,7 @@ if len(laugh_frames) < 438 or not (laugh_dir / "naiwa.wav").is_file():
     raise SystemExit(f"找不到完整的大笑奶蛙素材。请在 {laugh_dir} 放置 frames/ 和 naiwa.wav。")
 
 
-assets = Path(__file__).resolve().parent / "naiwa-gallery-assets"
+assets = resource_root / "naiwa-gallery-assets"
 catalog = {
     "大笑原版": {"捧腹大笑": None, "站立": None, "大笑片段": None, "笑倒片段": None},
     "搞怪剧场": {

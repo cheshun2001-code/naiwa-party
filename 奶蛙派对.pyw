@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import tempfile
 import time
 import wave
 import winsound
@@ -247,8 +248,11 @@ def grid_slots(area, count):
 GAZE_LAST_FRAME = 40
 GAZE_DURATION = 4.2
 INTRO_DURATION = 5.65
-with wave.open(str(laugh_dir / "naiwa.wav"), "rb") as source:
-    LAUGH_DURATION = source.getnframes() / source.getframerate()
+LAUGH_AUDIO = laugh_dir / "naiwa.wav"
+# The first audible laugh in the original recording starts at 1.76 seconds.
+LAUGH_LEAD_IN = 1.76
+with wave.open(str(LAUGH_AUDIO), "rb") as source:
+    LAUGH_DURATION = source.getnframes() / source.getframerate() - LAUGH_LEAD_IN
 PERFORMANCE_END = GAZE_DURATION + LAUGH_DURATION
 INTRO_BEATS = (
     (GAZE_DURATION, 2, "分成 2 只"),
@@ -264,7 +268,7 @@ def intro_count(elapsed, total):
 
 
 def performance_index(elapsed):
-    first_frame = GAZE_LAST_FRAME + 1
+    first_frame = round(LAUGH_LEAD_IN * 30)
     remaining = len(laugh_frames) - first_frame
     return first_frame + int(min(1, max(0, elapsed) / LAUGH_DURATION) * remaining)
 
@@ -402,6 +406,7 @@ class Party(QWidget):
         self.intro = None
         self.hero = None
         self.performance_started = None
+        self.party_audio = None
         self.settings = QSettings("NaiwaParty", "Desktop")
         self.transition = QComboBox()
         self.transition.setAccessibleName("换动作方式")
@@ -579,6 +584,8 @@ class Party(QWidget):
 
     def launch_laugh(self):
         self.clear()
+        if self.sound.isChecked():
+            self.prepare_party_audio()
         self.populate(["捧腹大笑"], visible=False)
         area = self.screen().availableGeometry()
         center = area.center()
@@ -611,7 +618,8 @@ class Party(QWidget):
         self.dismiss_hero()
         if self.performance_started is None:
             self.performance_started = now
-            self.play_laugh()
+            if self.sound.isChecked():
+                self.play_laugh(self.prepare_party_audio())
         count, _ = intro_count(elapsed, len(lineup))
         frame = performance_frame(GAZE_DURATION + now - self.performance_started)
         for i, frog in enumerate(lineup):
@@ -685,9 +693,20 @@ class Party(QWidget):
                 max(area.top(), min(frog.y(), area.bottom() - frog.height() + 1)),
             )
 
-    def play_laugh(self):
+    def prepare_party_audio(self):
+        if self.party_audio is None:
+            self.party_audio = tempfile.TemporaryDirectory(prefix="naiwa-party-audio-")
+            path = Path(self.party_audio.name) / "laugh.wav"
+            with wave.open(str(LAUGH_AUDIO), "rb") as source:
+                source.setpos(round(LAUGH_LEAD_IN * source.getframerate()))
+                with wave.open(str(path), "wb") as output:
+                    output.setparams(source.getparams())
+                    output.writeframes(source.readframes(source.getnframes()))
+        return Path(self.party_audio.name) / "laugh.wav"
+
+    def play_laugh(self, path=LAUGH_AUDIO):
         if self.sound.isChecked():
-            winsound.PlaySound(str(laugh_dir / "naiwa.wav"), winsound.SND_FILENAME | winsound.SND_ASYNC)
+            winsound.PlaySound(str(path), winsound.SND_FILENAME | winsound.SND_ASYNC)
 
     def play_manual_laugh(self):
         if self.performance_started is None or time.monotonic() >= self.performance_started + LAUGH_DURATION:
@@ -746,6 +765,8 @@ class Party(QWidget):
 
     def closeEvent(self, event):
         self.clear()
+        if self.party_audio is not None:
+            self.party_audio.cleanup()
         event.accept()
 
 
